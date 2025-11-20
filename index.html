@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Smart Agriculture – Advanced Dashboard</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0; padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+
+        body {
+            background: linear-gradient(135deg, #00151f, #00303d, #004e5d);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        #loader {
+            position: fixed;
+            width: 100%; height: 100vh;
+            background: #00151f;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 2000;
+        }
+        .spinner {
+            width: 60px; height: 60px;
+            border: 5px solid #00ffe7;
+            border-top: 5px solid transparent;
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        nav {
+            position: fixed;
+            width: 100%;
+            backdrop-filter: blur(14px);
+            background: rgba(255,255,255,0.05);
+            padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        nav a {
+            margin: 0 15px;
+            text-decoration: none;
+            font-weight: 600;
+            color: #dffdfb;
+            transition: 0.3s;
+        }
+        nav a:hover {
+            color: #00ffe7;
+            text-shadow: 0 0 10px #00ffe7;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: bold;
+            color: #a7fffa;
+            text-shadow: 0 0 15px #00ffe7;
+        }
+
+        .hero {
+            height: 80vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .hero h1 {
+            font-size: 60px;
+            font-weight: 800;
+            text-shadow: 0 0 25px #00ffe7;
+        }
+
+        .glass {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(12px);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 25px rgba(0,255,240,0.3);
+            transition: 0.4s;
+        }
+        .glass:hover {
+            box-shadow: 0 0 35px rgba(0,255,240,0.7);
+            transform: translateY(-8px);
+        }
+
+        .section {
+            width: 85%;
+            margin: auto;
+            margin-bottom: 50px;
+        }
+
+        h2 {
+            margin: 30px 0;
+            font-size: 37px;
+            text-shadow: 0 0 12px #00ffe7;
+        }
+
+        .features {
+            display: grid;
+            gap: 25px;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+        .feature-box {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .cards {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+        }
+        .card {
+            width: 270px;
+            text-align: center;
+        }
+        .value {
+            font-size: 45px;
+            margin-top: 10px;
+            color: #00ffe7;
+            text-shadow: 0 0 12px #00ffe7;
+        }
+
+        .switch {
+            position: relative;
+            width: 80px;
+            height: 40px;
+            margin-top: 10px;
+        }
+        .switch input { display: none; }
+
+        .slider {
+            position: absolute;
+            background: #b30000;
+            border-radius: 25px;
+            width: 100%; height: 100%;
+            cursor: pointer;
+            transition: 0.4s;
+        }
+        .slider::before {
+            content: "";
+            position: absolute;
+            height: 32px; width: 32px;
+            left: 4px; bottom: 4px;
+            background: white;
+            border-radius: 50%;
+            transition: 0.4s;
+        }
+
+        input:checked + .slider {
+            background: #00b894;
+        }
+        input:checked + .slider::before {
+            transform: translateX(40px);
+        }
+
+        .recommend {
+            margin-top: 25px;
+            padding: 20px;
+            border-left: 5px solid #00ffe7;
+            background: rgba(255,255,255,0.07);
+            border-radius: 12px;
+            font-size: 20px;
+            box-shadow: 0 0 20px rgba(0,255,255,0.3);
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            opacity: 0.8;
+        }
+
+        /* Back to top button */
+        #topBtn {
+            position: fixed;
+            bottom: 25px; right: 25px;
+            background: #00ffe7;
+            color: black;
+            padding: 12px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            display: none;
+            box-shadow: 0 0 15px #00ffe7;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- Loader -->
+<div id="loader">
+    <div class="spinner"></div>
+</div>
+
+<nav>
+    <div class="logo">🌱 Smart Agriculture</div>
+    <div>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#contact">Contact</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <div>
+        <h1>Advanced IoT Smart Agriculture Dashboard</h1>
+        <p>Future-ready Farming • Real-time Monitoring • Intelligent Automation</p>
+    </div>
+</div>
+
+<div class="section">
+
+    <h2 id="about">📘 About System</h2>
+    <div class="glass">
+        This advanced IoT Smart Agriculture system uses real-time sensors, automation,
+        cloud connectivity, and smart analytics to improve crop health, reduce water usage,
+        and help farmers make fast, data-driven decisions.
+    </div>
+
+    <h2 id="features">⚙️ Key Features</h2>
+    <div class="features">
+        <div class="glass feature-box">🌱 Real-Time Soil Moisture</div>
+        <div class="glass feature-box">💧 Auto/Manual Irrigation</div>
+        <div class="glass feature-box">📊 Live Sensor Graphs</div>
+        <div class="glass feature-box">📡 IoT Cloud Integration</div>
+        <div class="glass feature-box">🔔 Alerts & Smart Warnings</div>
+        <div class="glass feature-box">🌦 Weather-Adaptive Logic</div>
+    </div>
+
+    <h2 id="dashboard">📊 Live Sensor Dashboard</h2>
+
+    <div class="cards">
+        <div class="glass card">
+            <h3>Soil Moisture</h3>
+            <div id="soil" class="value">--%</div>
+        </div>
+
+        <div class="glass card">
+            <h3>Temperature</h3>
+            <div id="temp" class="value">--°C</div>
+        </div>
+
+        <div class="glass card">
+            <h3>Humidity</h3>
+            <div id="hum" class="value">--%</div>
+        </div>
+    </div>
+
+    <br><br>
+
+    <canvas id="sensorChart" height="120"></canvas>
+
+    <h2>🚰 Pump Control</h2>
+    <div class="glass" style="text-align:center;">
+
+        <label class="switch">
+            <input type="checkbox" onclick="togglePump()">
+            <span class="slider"></span>
+        </label>
+
+        <div id="pumpStatus" class="value" style="font-size:28px; margin-top:10px;">
+            Pump: OFF
+        </div>
+    </div>
+
+    <div id="recommendBox" class="recommend">
+        Recommendation: Waiting for sensor data...
+    </div>
+
+</div>
+
+<footer id="contact">
+    © 2025 IoT Smart Agriculture Project • All Rights Reserved
+</footer>
+
+<button id="topBtn" onclick="scrollToTop()">↑</button>
+
+<script>
+
+
+window.onload = function() {
+        setTimeout(() => {
+            document.getElementById("loader").style.display = "none";
+        }, 1200);
+    };
+
+
+    window.onscroll = function() {
+        document.getElementById("topBtn").style.display =
+            window.scrollY > 300 ? "block" : "none";
+    };
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+
+
+    let soil = 50, temp = 25, hum = 55;
+
+    function smoothChange(value, range) {
+        return value + (Math.random() * range - range / 2);
+    }
+
+    const ctx = document.getElementById('sensorChart');
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [
+                { label: "Soil Moisture (%)", data: [], borderWidth: 2 },
+                { label: "Temperature (°C)", data: [], borderWidth: 2 },
+                { label: "Humidity (%)", data: [], borderWidth: 2 }
+            ]
+        },
+        options: { responsive: true }
+    });
+
+    function updateSensors() {
+        soil = Math.min(100, Math.max(20, smoothChange(soil, 8)));
+        temp = Math.min(40, Math.max(15, smoothChange(temp, 2)));
+        hum  = Math.min(90, Math.max(30, smoothChange(hum, 6)));
+
+        document.getElementById("soil").textContent = Math.round(soil) + "%";
+        document.getElementById("temp").textContent = Math.round(temp) + "°C";
+        document.getElementById("hum").textContent = Math.round(hum) + "%";
+
+        updateChart();
+        generateRecommendation(Math.round(soil));
+    }
+
+    function updateChart() {
+        const t = new Date().toLocaleTimeString();
+
+        chart.data.labels.push(t);
+        chart.data.datasets[0].data.push(soil);
+        chart.data.datasets[1].data.push(temp);
+        chart.data.datasets[2].data.push(hum);
+
+        if (chart.data.labels.length > 15) {
+            chart.data.labels.shift();
+            chart.data.datasets.forEach(d => d.data.shift());
+        }
+
+        chart.update();
+    }
+
+    setInterval(updateSensors, 2000);
+
+    function togglePump() {
+        let pump = document.getElementById("pumpStatus");
+        let state = pump.textContent.includes("OFF") ? "ON" : "OFF";
+
+        pump.textContent = "Pump: " + state;
+        pump.style.color = state === "ON" ? "#00ffe7" : "#ff5b5b";
+    }
+
+    function generateRecommendation(soil) {
+        let rec = document.getElementById("recommendBox");
+
+        if (soil < 40)
+            rec.textContent = "Soil moisture LOW – Irrigation recommended!";
+        else if (soil > 80)
+            rec.textContent = "Soil moisture HIGH – Keep irrigation OFF.";
+        else
+            rec.textContent = "Soil moisture OPTIMAL – No action needed.";
+    }
+</script>
+
+</body>
+</html>
